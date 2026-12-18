@@ -23,8 +23,6 @@ templates = Jinja2Templates(directory=BASE/'templates')
 workflow = None
 _checkpoint_context = None
 
-
-
 @app.on_event('startup')
 def startup():
     global workflow, _checkpoint_context
@@ -40,6 +38,13 @@ def startup():
     # Fail startup loudly if Pinecone/Bedrock ingestion cannot initialize.
     result = seed_policies(policies())
     event('system', 'knowledge_seeded', result)
+
+
+
+
+
+
+
 
 
 
