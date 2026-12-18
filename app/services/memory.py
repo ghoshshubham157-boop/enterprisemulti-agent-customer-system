@@ -1,8 +1,10 @@
 """Pinecone policy retrieval and thread-isolated semantic memory. No offline fallback."""
+from openrouter import OpenRouter
+import requests
 import hashlib, json, time
 from functools import lru_cache
 from app.config import settings
-DIM = 1024
+DIM = 2048
 
 @lru_cache(maxsize=1)
 def client():
@@ -30,14 +32,16 @@ def ensure_index():
 def index():
     return ensure_index()
 
+
 def embedding(text):
-    r = requests.post(
-        "https://openrouter.ai/api/v1/embeddings",
-        headers={"Authorization": f"Bearer {settings.openai_api_key}"},
-        json={"model": settings.openai_embedding_model, "input": text}
+    from openrouter import OpenRouter
+    client=OpenRouter(api_key=settings.openrouter_embed_model)
+    response = client.embeddings.generate(
+
+        model=settings.openrouter_embed_model,
+        input=text
     )
-    r.raise_for_status()
-    vector = r.json()['data'][0]['embedding']
+    vector = response.data[0].embedding
     if len(vector) != DIM:
         raise RuntimeError('Embedding dimension mismatch')
     return vector

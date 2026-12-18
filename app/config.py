@@ -1,12 +1,12 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
-    openrouter_api_key:str=''
-    openrouter_model:str='nvidia/nemotron-3.5-lightning:free'
-    openrouter_embed_model:str='nvidia/nemotron-3.5-embed-1b:free'
-
-
-
+    aws_access_key_id: str = ''
+    aws_secret_access_key: str = ''
+    aws_session_token: str = ''
+    aws_region: str = 'ap-south-1'
+    bedrock_chat_model: str = 'apac.amazon.nova-lite-v1:0'
+    bedrock_embed_model: str = 'amazon.titan-embed-text-v2:0'
     pinecone_api_key: str = ''
     pinecone_index: str = 'enterprise-multi-agent'
     pinecone_cloud: str = 'aws'

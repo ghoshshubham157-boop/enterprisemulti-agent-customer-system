@@ -1,37 +1,18 @@
 from functools import lru_cache
-
-from langchain_openrouter import ChatOpenRouter
+from langchain_aws import ChatBedrock
 from langchain_core.messages import SystemMessage, HumanMessage
-
 from app.config import settings
-from app.services.aws_client import openrouter_api_key
-
+from app.services.aws_client import bedrock_runtime_client
 
 @lru_cache(maxsize=1)
 def chat_model():
-    return ChatOpenRouter(
-        model=settings.openrouter_model,
-        api_key=openrouter_api_key(),
-        temperature=0
-    )
-
+    return ChatBedrock(model_id=settings.bedrock_chat_model, client=bedrock_runtime_client(),
+                       region_name=settings.aws_region, model_kwargs={'temperature': 0})
 
 def respond(system, question):
-    output = chat_model().invoke(
-        [
-            SystemMessage(content=system),
-            HumanMessage(content=question)
-        ]
-    ).content
-
+    output = chat_model().invoke([SystemMessage(content=system), HumanMessage(content=question)]).content
     if isinstance(output, str):
         return output
-
     if isinstance(output, list):
-        return ' '.join(
-            x.get('text', '')
-            for x in output
-            if isinstance(x, dict)
-        ).strip()
-
+        return ' '.join(x.get('text', '') for x in output if isinstance(x, dict)).strip()
     return str(output)
