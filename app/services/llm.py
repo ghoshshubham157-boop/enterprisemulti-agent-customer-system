@@ -16,3 +16,4 @@ def respond(system, question):
     if isinstance(output, list):
         return ' '.join(x.get('text', '') for x in output if isinstance(x, dict)).strip()
     return str(output)
+    
