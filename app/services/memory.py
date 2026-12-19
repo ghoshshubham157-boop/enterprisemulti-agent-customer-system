@@ -1,10 +1,9 @@
 """Pinecone policy retrieval and thread-isolated semantic memory. No offline fallback."""
-from openrouter import OpenRouter
-import requests
 import hashlib, json, time
 from functools import lru_cache
 from app.config import settings
-DIM = 2048
+
+DIM = 768
 
 @lru_cache(maxsize=1)
 def client():
@@ -32,20 +31,12 @@ def ensure_index():
 def index():
     return ensure_index()
 
-
 def embedding(text):
-    from openrouter import OpenRouter
-    client=OpenRouter(api_key=settings.openrouter_embed_model)
-    response = client.embeddings.generate(
-
-        model=settings.openrouter_embed_model,
-        input=text
-    )
-    vector = response.data[0].embedding
+    from langchain_ollama import OllamaEmbeddings
+    vector = OllamaEmbeddings(model="nomic-embed-text").embed_query(text)
     if len(vector) != DIM:
         raise RuntimeError('Embedding dimension mismatch')
     return vector
-
 
 def seed_policies(docs):
     idx = index()
