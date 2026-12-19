@@ -20,19 +20,18 @@ _BLOCK_PATTERNS = (
 
 @lru_cache(maxsize=1)
 def get_rails():
-    from langchain_ollama import ChatOllama
     from nemoguardrails import LLMRails, RailsConfig
 
     cfg = RailsConfig.from_path(
         str(Path(__file__).resolve().parents[2] / 'rails')
     )
 
-    llm = ChatOllama(
-        model="qwen3:4b",
-        temperature=0
-    )
+    return LLMRails(cfg)
 
-    return LLMRails(cfg, llm=llm)
+    
+        
+        
+
 
 
 def validate(text):

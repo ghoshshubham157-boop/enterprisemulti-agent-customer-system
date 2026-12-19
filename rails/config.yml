@@ -1,11 +1,16 @@
 models:
   - type: main
-    engine: langchain
+    engine: openai
     model: qwen3:4b
+    parameters:
+      base_url: http://localhost:11434/v1
+      temperature: 0
+
 rails:
   input:
     flows:
       - self check input
+
 prompts:
   - task: self_check_input
     content: |
