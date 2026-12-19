@@ -4,7 +4,7 @@ class Settings(BaseSettings):
     
     
     pinecone_api_key: str = ''
-    pinecone_index: str = 'day'
+    pinecone_index: str = 'real'
     pinecone_cloud: str = 'aws'
     pinecone_region:str='us-east-1'
     database_url: str = ''
