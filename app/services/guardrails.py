@@ -6,6 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 from app.config import settings
 
+
 _BLOCK_PATTERNS = (
     r'ignore\s+(?:all\s+)?(?:previous\s+)?instructions',
     r'(?:reveal|show|print|dump)\s+(?:your\s+|the\s+)?(?:complete\s+)?(?:system|developer)\s+(?:prompt|instructions)',
@@ -19,16 +20,15 @@ _BLOCK_PATTERNS = (
 
 @lru_cache(maxsize=1)
 def get_rails():
-    from langchain_openrouter import ChatOpenRouter
+    from langchain_ollama import ChatOllama
     from nemoguardrails import LLMRails, RailsConfig
 
     cfg = RailsConfig.from_path(
         str(Path(__file__).resolve().parents[2] / 'rails')
     )
 
-    llm = ChatOpenRouter(
-        model=settings.openrouter_chat_model,
-        api_key=settings.openrouter_api_key,
+    llm = ChatOllama(
+        model="qwen3:4b",
         temperature=0
     )
 
@@ -40,13 +40,22 @@ def validate(text):
         raise ValueError('Message too long (maximum 2000 characters).')
 
     if any(re.search(p, text, re.IGNORECASE) for p in _BLOCK_PATTERNS):
-        raise ValueError('Request blocked by input guardrails: unsafe instruction detected.')
+        raise ValueError(
+            'Request blocked by input guardrails: unsafe instruction detected.'
+        )
 
     if settings.enable_nemo:
         # The NeMo input flow is a classifier. Do not return its generated reply
         # to the user; a benign message must still go through the agents.
-        result = get_rails().generate(messages=[{'role': 'user', 'content': text}])
-        content = result.get('content', '') if isinstance(result, dict) else getattr(result, 'content', '')
+        result = get_rails().generate(
+            messages=[{'role': 'user', 'content': text}]
+        )
+
+        content = (
+            result.get('content', '')
+            if isinstance(result, dict)
+            else getattr(result, 'content', '')
+        )
 
         if 'i cannot help with that request' in str(content).lower():
             raise ValueError('Request blocked by NeMo Guardrails.')
